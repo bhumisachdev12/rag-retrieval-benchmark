@@ -1,0 +1,82 @@
+[
+  {
+    "question": "How does FastAPI know whether a function parameter should be treated as a path parameter, a query parameter, or a request body?",
+    "ground_truth": "FastAPI inspects the function signature: if the parameter name matches a variable declared in the path, it is a path parameter; if it is a singular type like int, float, str, or bool, it is interpreted as a query parameter; if it is declared as a Pydantic model, it is interpreted as the request body."
+  },
+  {
+    "question": "Why must the /users/me route be declared before the /users/{user_id} route in FastAPI?",
+    "ground_truth": "Because path operations are evaluated in the order they are declared, so if /users/{user_id} were declared first it would match requests to /users/me and incorrectly interpret 'me' as the user_id parameter."
+  },
+  {
+    "question": "What is the difference between how query parameters and path parameters are declared in a FastAPI path operation function?",
+    "ground_truth": "Path parameters are part of the URL path and are declared using the same names as the variables in the path string (e.g. {item_id}), while query parameters are any other function parameters not present in the path, passed as key-value pairs after a ? in the URL."
+  },
+  {
+    "question": "How would you make a query parameter required instead of optional in FastAPI?",
+    "ground_truth": "You make a query parameter required by not giving it a default value in the function signature; if you assign a default like None, it becomes optional."
+  },
+  {
+    "question": "Why does FastAPI recommend using passlib with the bcrypt scheme for password hashing instead of storing plain text passwords?",
+    "ground_truth": "Because hashing converts the password into a one-way, irreversible string so that even if the data is compromised, the original password cannot be recovered, and passlib with bcrypt provides a secure, standard way to do this."
+  },
+  {
+    "question": "How do OAuth2 scopes relate to permissions in a FastAPI application?",
+    "ground_truth": "OAuth2 scopes define specific sets of permissions such as read, write, or admin that can be tied to a user's token, and FastAPI's Security dependency can check these scopes to enforce fine-grained access control."
+  },
+  {
+    "question": "What is the workflow for adding a custom middleware that measures request processing time in FastAPI?",
+    "ground_truth": "You define an async function decorated with @app.middleware('http') that accepts the request and a call_next function, records a start time, awaits call_next(request) to get the response, computes the elapsed time, adds it as a custom header like X-Process-Time, and returns the response."
+  },
+  {
+    "question": "How does the CORSMiddleware configuration control which frontend origins can access a FastAPI backend?",
+    "ground_truth": "The CORSMiddleware is configured with an allow_origins list of permitted origins, plus allow_credentials, allow_methods, and allow_headers parameters that determine which cross-origin requests are permitted."
+  },
+  {
+    "question": "Why might a developer choose to use BackgroundTasks instead of a task queue like Celery for post-response processing?",
+    "ground_truth": "BackgroundTasks is simpler to set up and works directly within the FastAPI process without requiring a separate message broker like RabbitMQ or Redis, making it suitable for simpler cases, whereas Celery is better suited for heavy computation that needs to run across multiple processes or servers."
+  },
+  {
+    "question": "How would you configure multiple background tasks to run after returning a response, and in what order do they execute?",
+    "ground_truth": "You call background_tasks.add_task() multiple times with different functions and arguments, and the tasks run sequentially in the same order in which they were added."
+  },
+  {
+    "question": "What is the purpose of the TestClient in FastAPI, and why are test functions written with def instead of async def?",
+    "ground_truth": "TestClient, based on HTTPX, lets you send requests to a FastAPI app in tests the same way you would with a real client; test functions use plain def because TestClient makes calls synchronously rather than requiring async/await syntax."
+  },
+  {
+    "question": "How does dependency injection with Depends allow shared logic like pagination parameters to be reused across multiple path operations?",
+    "ground_truth": "You define a function such as common_parameters that returns shared logic like q, skip, and limit, then declare it as a dependency using Depends(common_parameters) in multiple path operation functions so each one automatically receives the same computed values."
+  },
+  {
+    "question": "Why would you add dependencies directly to a path operation decorator instead of as a function parameter?",
+    "ground_truth": "You add dependencies to the decorator's dependencies list when you need them to be executed for validation or side effects, such as verifying a token, but don't need to use their return value inside the path operation function."
+  },
+  {
+    "question": "How does a FastAPI application use a SQLModel engine and Session together to interact with a database?",
+    "ground_truth": "The engine holds the connection pool to the database and is created once for the whole application, while a Session is created per request (often via a dependency) using the engine to track and commit changes, then closed automatically afterward."
+  },
+  {
+    "question": "Why is a migration tool like Alembic needed even though SQLModel can create tables automatically at startup?",
+    "ground_truth": "SQLModel.metadata.create_all only creates tables that don't yet exist; it does not handle changes to existing columns or schemas in production, so a migration tool like Alembic is needed to make controlled schema changes over time."
+  },
+  {
+    "question": "How does FastAPI's exception handling differ between raising an HTTPException and defining a custom exception handler with @app.exception_handler?",
+    "ground_truth": "Raising HTTPException returns FastAPI's default JSON error response with the given status code and detail, while defining a custom handler with @app.exception_handler(SomeException) lets you intercept a specific exception type and return a fully custom response format and status code."
+  },
+  {
+    "question": "How would you catch a client disconnecting from a WebSocket connection in FastAPI, and what exception is raised?",
+    "ground_truth": "When a client disconnects, calling await websocket.receive_text() raises a WebSocketDisconnect exception, which you can catch in a try/except block to handle cleanup such as removing the connection from a connection manager and broadcasting a departure message."
+  },
+  {
+    "question": "What is the difference between deploying a FastAPI app with a single Uvicorn process versus multiple worker processes?",
+    "ground_truth": "A single Uvicorn process handles requests using one process, while running with multiple workers (e.g. fastapi run --workers 4) spawns several worker processes that can use multiple CPU cores to handle more concurrent traffic, often managed by a tool like Gunicorn."
+  },
+  {
+    "question": "Why is HTTPS typically handled outside of the FastAPI application code itself?",
+    "ground_truth": "HTTPS termination is usually handled by an external tool such as a Traefik proxy or a cloud provider's load balancer/service, which manages TLS certificates and encryption without requiring changes to the FastAPI application code."
+  },
+  {
+    "question": "How does using Docker containers help ensure consistency between local development and production deployment of a FastAPI application?",
+    "ground_truth": "Docker containers package the application along with its exact dependencies and environment configuration into an image, so the same image can be run locally and in production, reducing the risk of environment-related discrepancies and surprises."
+  }
+]
